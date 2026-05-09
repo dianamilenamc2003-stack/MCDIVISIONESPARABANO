@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MC Divisiones para baño</title>
+
+  <!-- n8n Chat -->
+  <link href="https://cdn.jsdelivr.net/npm/@n8n/chat/dist/style.css" rel="stylesheet"/>
+
+  <!-- PayPal SDK -->
+  <script src="https://www.paypal.com/sdk/js?client-id=sb&currency=COP&components=buttons,funding-eligibility"></script>
+
+  <style>
+    /* ===== BASE ===== */
+    *{margin:0;padding:0;box-sizing:border-box;}
+
+    body{
+      font-family:Arial,sans-serif;
+      background:#f5f7f6;
+      color:#222;
+    }
+
+    .contenedor-principal{
+      width:min(1200px,92%);
+      margin:auto;
+      padding:20px 0 50px;
+    }
+
+    /* ===== HERO ===== */
+    .hero{
+      background:
+        linear-gradient(rgba(0,0,0,.65),rgba(0,0,0,.65)),
+        url("https://i.imgur.com/HXHHZE8.jpeg");
+      background-size:cover;
+      background-position:center;
+      border-radius:20px;
+      overflow:hidden;
+      margin-bottom:25px;
+    }
+
+    .hero-overlay{
+      padding:60px 25px;
+      text-align:center;
+      color:white;
+    }
+
+    .hero h1{font-size:clamp(2rem,4vw,3.5rem);margin-bottom:15px;}
+
+    .descripcion{max-width:900px;margin:auto;line-height:1.7;font-size:1rem;}
+
+    .mensaje-importante{
+      margin-top:25px;
+      background:rgba(255,255,255,.15);
+      padding:18px;
+      border-radius:14px;
+      backdrop-filter:blur(5px);
+      line-height:1.6;
+    }
+
+    .filtros{margin-top:25px;}
+
+    .filtros select{padding:12px;border:none;border-radius:10px;margin-left:10px;}
+
+    /* ===== LAYOUT ===== */
+    .layout{display:grid;grid-template-columns:2fr 1fr;gap:25px;}
+
+    /* ===== PRODUCTOS ===== */
+    .productos{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+      gap:20px;
+    }
+
+    .producto{
+      background:white;
+      border-radius:18px;
+      overflow:hidden;
+      box-shadow:0 5px 20px rgba(0,0,0,.08);
+      transition:.3s;
+    }
+
+    .producto:hover{transform:translateY(-5px);}
+
+    .producto img{width:100%;height:240px;object-fit:cover;}
+
+    .producto-info{padding:16px;}
+
+    .producto h3{margin-bottom:10px;}
+
+    .precio{color:#0d7a50;font-size:1.2rem;font-weight:bold;margin-bottom:12px;}
+
+    .cotizar{color:#e67e22;}
+
+    .producto button,
+    .finalizar,
+    .vaciar,
+    .reset-elo,
+    .duelo-card button,
+    .recomendado-card button{
+      width:100%;
+      border:none;
+      padding:12px;
+      border-radius:10px;
+      cursor:pointer;
+      color:white;
+      font-weight:bold;
+    }
+
+    .producto button,.recomendado-card button{background:#0d7a50;}
+
+    /* ===== CARRITO ===== */
+    .carrito{
+      background:white;
+      padding:20px;
+      border-radius:20px;
+      box-shadow:0 5px 20px rgba(0,0,0,.08);
+      position:sticky;
+      top:20px;
+      height:fit-content;
+    }
+
+    .contador-carrito{
+      margin:15px 0;
+      background:#eaf7f1;
+      padding:10px;
+      border-radius:10px;
+    }
+
+    #lista-carrito{list-style:none;margin:20px 0;}
+
+    .item-carrito{
+      margin-bottom:15px;
+      border-bottom:1px solid #ddd;
+      padding-bottom:10px;
+    }
+
+    .item-carrito button{
+      margin-top:8px;
+      background:#0d7a50;
+      width:auto;
+      padding:8px 10px;
+    }
+
+    .resumen{background:#f3f3f3;padding:15px;border-radius:12px;margin:15px 0;}
+
+    .finalizar{background:#0d7a50;margin-bottom:10px;}
+
+    .vaciar{background:#d63031;margin-bottom:10px;}
+
+    .metodos-pago{margin-top:20px;}
+
+    .metodos-pago ul{padding-left:18px;line-height:1.8;}
+
+    .whatsapp-btn{
+      display:block;
+      text-align:center;
+      background:#25d366;
+      color:white;
+      text-decoration:none;
+      padding:14px;
+      border-radius:12px;
+      margin-top:20px;
+      font-weight:bold;
+    }
+
+    /* ===== SECCIONES ===== */
+    .beneficios-section,
+    .recomendados-section,
+    .ranking-elo,
+    .duelo-section,
+    .footer{
+      margin-top:30px;
+      background:white;
+      padding:25px;
+      border-radius:20px;
+      box-shadow:0 5px 20px rgba(0,0,0,.08);
+    }
+
+    .seccion-titulo{
+      margin-bottom:20px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    .beneficios-grid,.recomendados-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+      gap:20px;
+    }
+
+    .beneficio-card{
+      background:#f5f7f6;
+      padding:20px;
+      border-radius:15px;
+      text-align:center;
+    }
+
+    .beneficio-card span{font-size:2rem;}
+
+    .recomendado-card,.top-card,.duelo-card{
+      background:#f5f7f6;
+      border-radius:15px;
+      overflow:hidden;
+    }
+
+    .recomendado-card img,.top-card img,.duelo-card img{
+      width:100%;
+      height:220px;
+      object-fit:cover;
+    }
+
+    .recomendado-info,.top-card-info,.duelo-card{padding:15px;}
+
+    .carrusel-top{display:flex;gap:15px;overflow:auto;}
+
+    .top-card{min-width:220px;}
+
+    .badge-ranking{
+      background:#0d7a50;
+      color:white;
+      padding:5px 10px;
+      border-radius:20px;
+      display:inline-block;
+      margin-bottom:10px;
+    }
+
+    .duelo-container{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;}
+
+    .duelo-card button{background:#0d7a50;margin-top:15px;}
+
+    .reset-elo{background:#444;width:auto;}
+
+    .footer{text-align:center;line-height:1.8;}
+
+    /* ===== RESPONSIVE ===== */
+    @media(max-width:900px){
+      .layout{grid-template-columns:1fr;}
+      .carrito{position:static;}
+    }
+
+    @media(max-width:768px){
+      .duelo-container{grid-template-columns:1fr;}
+    }
+
+    /* ===== n8n CHAT CUSTOM ===== */
+    :root{
+      --chat--color-primary:#0f3d2e;
+      --chat--color-primary-shade-50:#145c43;
+      --chat--color-primary-shade-100:#0b2f24;
+      --chat--color-secondary:#ffffff;
+      --chat--color-secondary-shade-50:#f5f5f5;
+      --chat--color-white:#ffffff;
+      --chat--color-light:#f5f5f5;
+      --chat--color-light-shade-50:#eaeaea;
+      --chat--color-dark:#1f1f1f;
+      --chat--color-disabled:#777777;
+      --chat--window--width:380px;
+      --chat--window--height:620px;
+      --chat--border-radius:18px;
+      --chat--header-height:auto;
+      --chat--message--font-size:15px;
+      --chat--heading--font-size:1.1rem;
+      --chat--subtitle--font-size:0.9rem;
+      --chat--textarea--height:54px;
+      --chat--message-line-height:1.6;
+      --chat--spacing:1rem;
+      --chat--font-family:Inter,system-ui,sans-serif;
+    }
+
+    .n8n-chat-window{
+      border-radius:24px !important;
+      overflow:hidden !important;
+      box-shadow:0 20px 60px rgba(0,0,0,0.25) !important;
+    }
+
+    .n8n-chat-header{
+      background:linear-gradient(135deg,#0f3d2e,#145c43) !important;
+      color:white !important;
+    }
+
+    .n8n-chat-header h1{font-weight:700 !important;letter-spacing:0.3px;}
+
+    .n8n-chat-message{border-radius:16px !important;}
+
+    .n8n-chat-message-from-bot{background:#f5f5f5 !important;color:#1f1f1f !important;}
+
+    .n8n-chat-message-from-user{background:#0f3d2e !important;color:white !important;}
+
+    .n8n-chat-input textarea{border-radius:14px !important;border:1px solid #dcdcdc !important;}
+
+    .n8n-chat-button-send{background:#0f3d2e !important;color:white !important;}
+  </style>
+</head>
+<body>
+
+  <div class="contenedor-principal">
+
+    <header class="hero">
+      <div class="hero-overlay">
+        <h1>MC Divisiones para baño</h1>
+
+        <p class="descripcion">
+          Soluciones integrales para el hogar y proyectos comerciales con diseño moderno, calidad y acabados duraderos.
+        </p>
+
+        <div class="mensaje-importante">
+          ⚠️ Los productos fabricados bajo medida deben cotizarse previamente ya que el precio puede variar según dimensiones y acabados.
+          <br><br>
+          🚚 Instalación y entrega GRATIS en Bogotá y Cundinamarca.
+        </div>
+
+        <div class="filtros">
+          <label for="categoria">Filtrar categoría:</label>
+          <select id="categoria">
+            <option value="todos">Todos</option>
+            <option value="Divisiones">Divisiones</option>
+            <option value="Baño">Baño</option>
+            <option value="Cocinas">Cocinas</option>
+            <option value="Muebles">Muebles</option>
+            <option value="Puertas">Puertas</option>
+            <option value="Vidrio y acero">Vidrio y acero</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+
+      <section id="productos" class="productos"></section>
+
+      <aside class="carrito">
+
+        <h2>🛒 Carrito</h2>
+
+        <div class="contador-carrito">
+          Productos agregados: <span id="cantidad-carrito">0</span>
+        </div>
+
+        <ul id="lista-carrito"></ul>
+
+        <div class="resumen">
+          <h3>Total:</h3>
+          <p id="total">$0</p>
+        </div>
+
+        <div class="acciones-carrito">
+          <button class="vaciar" onclick="vaciarCarrito()">Vaciar carrito</button>
+          <button class="finalizar" onclick="finalizarCompra()">Proceder al pago</button>
+        </div>
+
+        <div class="metodos-pago">
+          <h3>💳 Métodos de pago</h3>
+          <ul>
+            <li>Efectivo</li>
+            <li>Nequi</li>
+            <li>Daviplata</li>
+            <li>Transferencia bancaria</li>
+            <li>Tarjeta débito y crédito</li>
+          </ul>
+        </div>
+
+        <div id="paypal-button-container"></div>
+
+        <a class="whatsapp-btn" href="https://wa.me/573138302858" target="_blank">
+          📲 WhatsApp 3138302858
+        </a>
+
+      </aside>
+
+    </main>
+
+    <section class="beneficios-section">
+      <div class="seccion-titulo">
+        <h2>✨ ¿Por qué comprar aquí?</h2>
+      </div>
+      <div class="beneficios-grid">
+        <article class="beneficio-card">
+          <span>🚚</span>
+          <h3>Instalación gratis</h3>
+          <p>Entrega e instalación sin costo adicional en Bogotá y Cundinamarca.</p>
+        </article>
+        <article class="beneficio-card">
+          <span>🛠️</span>
+          <h3>Fabricación personalizada</h3>
+          <p>Productos adaptados a las necesidades y medidas de cada cliente.</p>
+        </article>
+        <article class="beneficio-card">
+          <span>💎</span>
+          <h3>Materiales de calidad</h3>
+          <p>Vidrios, herrajes y acabados resistentes y modernos.</p>
+        </article>
+        <article class="beneficio-card">
+          <span>📈</span>
+          <h3>Mayor valorización</h3>
+          <p>Transforma y mejora visualmente tus espacios y proyectos.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="recomendados-section">
+      <div class="seccion-titulo">
+        <h2 id="titulo-recomendados">⭐ Recomendados para ti</h2>
+      </div>
+      <div id="recomendados" class="recomendados-grid"></div>
+    </section>
+
+    <section class="ranking-elo">
+      <div class="seccion-titulo">
+        <h2>🔥 Top de la tienda</h2>
+        <button class="reset-elo" onclick="reiniciarElo()">Reiniciar ranking</button>
+      </div>
+      <div id="top-elo" class="carrusel-top"></div>
+    </section>
+
+    <section class="duelo-section">
+      <h2>⚔️ ¿Cuál prefieres?</h2>
+      <p>Vota por el producto que más te guste y actualiza el ranking de la tienda.</p>
+      <div id="duelo-container" class="duelo-container"></div>
+    </section>
+
+    <footer class="footer">
+      <h3>MC Divisiones para baño</h3>
+      <p>Especialistas en divisiones de baño, cocinas integrales, espejos, puertas y soluciones modernas para el hogar.</p>
+      <p>📍 Cobertura en Bogotá y Cundinamarca</p>
+      <p>📲 WhatsApp: 3138302858</p>
+    </footer>
+
+  </div>
+
+  <!-- ===== JAVASCRIPT ===== -->
+  <script>
+    const productos = [
+      { id:1, nombre:"División de baño corrediza",    precio:700000,  categoria:"Divisiones",    img:"https://i.imgur.com/HXHHZE8.jpeg" },
+      { id:2, nombre:"División de baño de puerta",    precio:700000,  categoria:"Divisiones",    img:"https://i.imgur.com/TGX6BTo.jpeg" },
+      { id:3, nombre:"Accesorios de baño y herrajes",  precio:0,       categoria:"Baño",          img:"https://i.imgur.com/yulGKDj.jpeg", cotizar:true },
+      { id:4, nombre:"Cocinas integrales",             precio:7000000, categoria:"Cocinas",       img:"https://i.imgur.com/PqiGkB1.jpeg" },
+      { id:5, nombre:"Centro de entretenimiento",      precio:2000000, categoria:"Muebles",       img:"https://mueblesflorezdesign.com/wp-content/uploads/2024/05/8af34a2370de598376e4ffcad6083c15.jpg", pendiente:true },
+      { id:6, nombre:"Puertas en madera",              precio:800000,  categoria:"Puertas",       img:"https://i.imgur.com/fYkF460.jpeg" },
+      { id:7, nombre:"Espejos",                        precio:300000,  categoria:"Baño",          img:"https://i.imgur.com/HjLnzkA.jpeg" },
+      { id:8, nombre:"Cortavientos",                   precio:0,       categoria:"Vidrio y acero",img:"https://i.imgur.com/YKuuMLq.jpeg", cotizar:true },
+      { id:9, nombre:"Escaleras y Barandas",           precio:0,       categoria:"Vidrio y acero",img:"https://i.imgur.com/gEDkB6d.jpeg", cotizar:true },
+      { id:10,nombre:"Mueble para baño",               precio:800000,  categoria:"Baño",          img:"https://i.imgur.com/0LtVvQ7.jpeg" }
+    ];
+
+    let carrito = new Map();
+
+    const contenedorProductos  = document.getElementById("productos");
+    const listaCarrito         = document.getElementById("lista-carrito");
+    const totalCarrito         = document.getElementById("total");
+    const cantidadCarrito      = document.getElementById("cantidad-carrito");
+    const selectorCategoria    = document.getElementById("categoria");
+    const recomendadosContainer= document.getElementById("recomendados");
+    const topElo               = document.getElementById("top-elo");
+    const dueloContainer       = document.getElementById("duelo-container");
+
+    let ratings = cargarRatings();
+
+    function formatearPrecio(valor){
+      return new Intl.NumberFormat("es-CO",{style:"currency",currency:"COP",minimumFractionDigits:0}).format(valor);
+    }
+
+    function renderProductos(lista=productos){
+      contenedorProductos.innerHTML="";
+      lista.forEach(producto=>{
+        const div=document.createElement("article");
+        div.className="producto";
+        div.innerHTML=`
+          <img src="${producto.img}" alt="${producto.nombre}">
+          <div class="producto-info">
+            <h3>${producto.nombre}</h3>
+            <p class="${producto.cotizar?"cotizar":"precio"}">
+              ${producto.cotizar?"Cotizar":formatearPrecio(producto.precio)}
+            </p>
+            ${producto.pendiente?'<small>⚠️ Imagen pendiente por agregar</small><br><br>':""}
+            <button onclick="agregarAlCarrito(${producto.id})">Agregar al carrito</button>
+          </div>`;
+        contenedorProductos.appendChild(div);
+      });
+    }
+
+    selectorCategoria.addEventListener("change",()=>{
+      const categoria=selectorCategoria.value;
+      renderProductos(categoria==="todos"?productos:productos.filter(p=>p.categoria===categoria));
+    });
+
+    function agregarAlCarrito(id){
+      const producto=productos.find(p=>p.id===id);
+      if(carrito.has(id)) carrito.get(id).cantidad++;
+      else carrito.set(id,{...producto,cantidad:1});
+      guardarCarrito();
+      actualizarCarrito();
+    }
+
+    function actualizarCarrito(){
+      listaCarrito.innerHTML="";
+      let total=0,cantidad=0;
+      carrito.forEach(item=>{
+        const subtotal=item.precio*item.cantidad;
+        total+=subtotal;
+        cantidad+=item.cantidad;
+        const li=document.createElement("li");
+        li.className="item-carrito";
+        li.innerHTML=`
+          <strong>${item.nombre}</strong>
+          <p>${item.cotizar?"Cotizar":formatearPrecio(item.precio)} x ${item.cantidad}</p>
+          <button onclick="cambiarCantidad(${item.id},1)">+</button>
+          <button onclick="cambiarCantidad(${item.id},-1)">-</button>`;
+        listaCarrito.appendChild(li);
+      });
+      totalCarrito.textContent=formatearPrecio(total);
+      cantidadCarrito.textContent=cantidad;
+    }
+
+    function cambiarCantidad(id,cambio){
+      const item=carrito.get(id);
+      item.cantidad+=cambio;
+      if(item.cantidad<=0) carrito.delete(id);
+      guardarCarrito();
+      actualizarCarrito();
+    }
+
+    function vaciarCarrito(){
+      carrito.clear();
+      guardarCarrito();
+      actualizarCarrito();
+    }
+
+    function guardarCarrito(){
+      localStorage.setItem("carrito",JSON.stringify(Array.from(carrito.entries())));
+    }
+
+    function cargarCarrito(){
+      const data=localStorage.getItem("carrito");
+      if(data) carrito=new Map(JSON.parse(data));
+      actualizarCarrito();
+    }
+
+    function finalizarCompra(){
+      if(carrito.size<=0){ alert("Agrega productos antes de pagar"); return; }
+      alert("Gracias por tu interés. Puedes finalizar tu compra por WhatsApp o usando PayPal.");
+    }
+
+    function cargarRatings(){
+      const guardados=localStorage.getItem("ratings");
+      if(guardados) return JSON.parse(guardados);
+      const inicial={};
+      productos.forEach(p=>{ inicial[p.id]=1000; });
+      localStorage.setItem("ratings",JSON.stringify(inicial));
+      return inicial;
+    }
+
+    function actualizarElo(ganadorId,perdedorId){
+      const K=32;
+      const ganador=ratings[ganadorId],perdedor=ratings[perdedorId];
+      const esperadoGanador=1/(1+Math.pow(10,(perdedor-ganador)/400));
+      const esperadoPerdedor=1/(1+Math.pow(10,(ganador-perdedor)/400));
+      ratings[ganadorId]=Math.round(ganador+K*(1-esperadoGanador));
+      ratings[perdedorId]=Math.round(perdedor+K*(0-esperadoPerdedor));
+      localStorage.setItem("ratings",JSON.stringify(ratings));
+    }
+
+    function renderTopElo(){
+      topElo.innerHTML="";
+      const ordenados=[...productos].sort((a,b)=>ratings[b.id]-ratings[a.id]);
+      ordenados.forEach((producto,index)=>{
+        const card=document.createElement("div");
+        card.className="top-card";
+        card.innerHTML=`
+          <img src="${producto.img}" alt="${producto.nombre}">
+          <div class="top-card-info">
+            <span class="badge-ranking">#${index+1}</span>
+            <h3>${producto.nombre}</h3>
+            <p>ELO: ${ratings[producto.id]}</p>
+          </div>`;
+        topElo.appendChild(card);
+      });
+    }
+
+    function generarDuelo(){
+      let index1=Math.floor(Math.random()*productos.length),index2;
+      do{ index2=Math.floor(Math.random()*productos.length); }while(index1===index2);
+      const p1=productos[index1],p2=productos[index2];
+      dueloContainer.innerHTML=`
+        <div class="duelo-card">
+          <img src="${p1.img}" alt="${p1.nombre}">
+          <h3>${p1.nombre}</h3>
+          <button onclick="votarDuelo(${p1.id},${p2.id})">Elegir</button>
+        </div>
+        <div class="duelo-card">
+          <img src="${p2.img}" alt="${p2.nombre}">
+          <h3>${p2.nombre}</h3>
+          <button onclick="votarDuelo(${p2.id},${p1.id})">Elegir</button>
+        </div>`;
+    }
+
+    function votarDuelo(ganador,perdedor){
+      actualizarElo(ganador,perdedor);
+      renderTopElo();
+      generarDuelo();
+      renderRecomendados();
+    }
+
+    function reiniciarElo(){
+      productos.forEach(p=>{ ratings[p.id]=1000; });
+      localStorage.setItem("ratings",JSON.stringify(ratings));
+      renderTopElo();
+      generarDuelo();
+    }
+
+    function renderRecomendados(){
+      recomendadosContainer.innerHTML="";
+      const recomendados=[...productos].sort((a,b)=>ratings[b.id]-ratings[a.id]).slice(0,4);
+      recomendados.forEach(producto=>{
+        const card=document.createElement("div");
+        card.className="recomendado-card";
+        card.innerHTML=`
+          <img src="${producto.img}" alt="${producto.nombre}">
+          <div class="recomendado-info">
+            <h3>${producto.nombre}</h3>
+            <p>${producto.cotizar?"Cotizar":formatearPrecio(producto.precio)}</p>
+            <button onclick="agregarAlCarrito(${producto.id})">Agregar</button>
+          </div>`;
+        recomendadosContainer.appendChild(card);
+      });
+    }
+
+    if(window.paypal){
+      paypal.Buttons({
+        createOrder:function(data,actions){
+          const total=Array.from(carrito.values()).reduce((acc,item)=>acc+(item.precio*item.cantidad),0);
+          return actions.order.create({purchase_units:[{amount:{value:total.toFixed(0)}}]});
+        },
+        onApprove:function(data,actions){
+          return actions.order.capture().then(function(){
+            alert("Pago realizado correctamente");
+            vaciarCarrito();
+          });
+        }
+      }).render("#paypal-button-container");
+    }
+
+    renderProductos();
+    cargarCarrito();
+    renderTopElo();
+    renderRecomendados();
+    generarDuelo();
+  </script>
+
+  <!-- ===== n8n CHAT ===== -->
+  <script type="module">
+    import { createChat } from 'https://cdn.jsdelivr.net/npm/@n8n/chat/dist/chat.bundle.es.js';
+    createChat({
+      webhookUrl:'https://dianammc.app.n8n.cloud/webhook/d65fb810-4970-4bf5-b1e8-c8a781d1ca29/chat',
+      mode:'window',
+      showWelcomeScreen:true,
+      defaultLanguage:'es',
+      initialMessages:[
+        '¡Hola! 👋',
+        'Soy el asistente virtual de MC Divisiones para baño.',
+        'Puedo ayudarte con divisiones de baño, cocinas integrales, espejos, puertas, muebles y soluciones modernas para tu hogar.'
+      ],
+      i18n:{
+        es:{
+          title:'MC Asesor Virtual',
+          subtitle:'Diseño moderno para tu hogar 🏡',
+          footer:'MC Divisiones para baño',
+          getStarted:'Nueva conversación',
+          inputPlaceholder:'Escribe tu mensaje...'
+        }
+      }
+    });
+  </script>
+
+</body>
+</html>
